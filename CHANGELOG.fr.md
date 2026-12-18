@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a64b7a16ae248f5d79879725cbb9fa0b93534789ded81617be7867f727eb8e1c -->
+<!-- phil-dev source-sha256=9a57c7fcff92f4409158d851f14e3b63c4f5efb22cb63af956a13646ce38a7a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `tilttek/reading-quests-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-18
+
+`Domain\Repository\ReadingRepository` gagne `atomically()`, que tout dépôt
+implémente.
+
+### Sécurité
+
+- Une position refusée par `ReadingConflict` laissait son crédit dans le journal d'activité : `ReadingTracker::record()`
+  écrivait le journal, puis la lecture à sa version, et une lecture gardée en premier par une autre requête laissait le
+  pas hors de la progression, mais pas hors du journal. Le journal et la lecture sont maintenant écrits dans une même
+  transaction, `ReadingRepository::atomically()`, que `DbalReadingRepository` fait sur sa connexion : une sauvegarde
+  refusée défait les activités du pas, quand `tilttek/activity-bundle` garde le journal sur la même connexion, comme il
+  le fait par défaut (audit T-59).
+- Exige `tilttek/activity-bundle` 0.2.5-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `tilttek/reading-quests` 0.1.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+
+### Ajouté
+
+- `Domain\Repository\ReadingRepository::atomically()` : un travail fait dans une même transaction que les sauvegardes
+  du dépôt ; `InMemoryReadingRepository` le fait tel quel.
 
 ## 0.1.2-alpha - 2026-12-16
 
