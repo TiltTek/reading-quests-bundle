@@ -18,6 +18,9 @@ Both came with 0.3.0-alpha. Generate the migration with `doctrine:migrations:dif
 columns are nullable, and a reading already in progress takes the measure of the day at its next position, then keeps
 it.
 
+Upgrade before you correct page counts or change the measure: a reading begun before 0.3.0-alpha has no total, and takes
+that of its next position. Corrected in between, its amounts add up to neither the old total nor the new one.
+
 The latest reading of a book is read on the primary key, the highest number first; every reading of a reader too.
 
 `tilttek_reading_goal` holds one row per reader and year, `member` and `year` its primary key, with the `target` and the
@@ -27,6 +30,10 @@ The latest reading of a book is read on the primary key, the highest number firs
 has none, and its `facts` as a JSON object.
 
 On MySQL and MariaDB, the identifiers compare byte by byte, as they do in PHP.
+
+`utf8mb4_bin` ignores the spaces that end a text: the lengths are compared too, so that of two identifiers that differ
+by these spaces only, neither reads, replaces nor erases what is the other's. A reading or a goal whose key another
+reader so took is refused with `InvalidReadingQuest`.
 
 ## Writers at once
 

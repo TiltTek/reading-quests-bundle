@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8ec8951772ac783c50d78b44af968a1bff0eb48a70c4ef8f6f24f76d5c8c824 -->
+<!-- phil-dev source-sha256=824dc68d94bdda74614fd37ca562582f804393da576815ca64ac56107f955bc2 -->
 # Les lectures en base de données
 
 Les dépôts travaillent sur une connexion Doctrine DBAL, dans des tables que `ReadingTables` décrit pour chaque
@@ -19,6 +19,10 @@ Les deux sont arrivées avec la 0.3.0-alpha. Générez la migration avec `doctri
 nouveau code : les colonnes acceptent null, et une lecture déjà en cours prend la mesure du jour à sa prochaine
 position, puis la garde.
 
+Faites la mise à niveau avant de corriger des nombres de pages ou de changer la mesure : une lecture commencée avant la
+0.3.0-alpha n'a pas de total, et prend celui de sa prochaine position. S'il est corrigé entre-temps, ses quantités ne
+donnent ni l'ancien total ni le nouveau.
+
 La dernière lecture d'un livre est lue sur la clé primaire, le numéro le plus élevé d'abord ; toutes les lectures d'un
 lecteur aussi.
 
@@ -29,6 +33,10 @@ lecteur aussi.
 `pages`, null quand il n'en a pas, et ses `facts` sous forme d'objet JSON.
 
 Sur MySQL et MariaDB, les identifiants se comparent octet par octet, comme en PHP.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte : les longueurs sont comparées aussi, de sorte que de deux
+identifiants qui ne diffèrent que par ces espaces, aucun ne lit, ne remplace ni n'efface ce qui est à l'autre. Une
+lecture ou un objectif dont un autre lecteur a ainsi pris la clé est refusé par `InvalidReadingQuest`.
 
 ## Rédacteurs simultanés
 

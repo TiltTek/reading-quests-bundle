@@ -4,6 +4,31 @@ All notable changes to `tilttek/reading-quests-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2026-12-29
+
+### Security
+
+- On MySQL and MariaDB, the readings and the goals of a member are no longer read, replaced, exported or erased as those
+  of a member whose identifier differs by final spaces only, which these databases ignore: the lengths are compared too.
+  There is no migration.
+- Requires `tilttek/activity-bundle` 0.3.0-alpha, its latest security release, whose migration is to be run on MySQL and
+  MariaDB; earlier versions are no longer accepted.
+
+### Changed
+
+- **Breaking**: `ReadingTracker::record()` takes the number of the reading the position was made in, and refuses it with
+  `StaleReading` once the book is being read again: a position sent late could finish the next reading. Give the page
+  the number `current()` returns, and send it back with each position.
+
+### Fixed
+
+- A listener of `ReadingStarted` that failed kept `ReadingCompleted` from ever being dispatched when one position
+  started and finished a book. Every event is tried, then the first exception is thrown again.
+- The export of a reader's data gives the `unit` and the `total` of each reading, kept since 0.3.0-alpha but left out.
+- The documented retry after `ReadingConflict` could take the reader's place back; it now reads the current reading
+  first.
+- The documentation says what becomes of a reading begun before 0.3.0-alpha, which has no total yet.
+
 ## 0.3.0-alpha - 2026-12-26
 
 `tilttek_reading_progress` gains two nullable columns, `unit` and `total`: generate the migration and run it before the
